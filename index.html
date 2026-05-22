@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do you love me?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #ffe6eb;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Khung chứa nội dung chính */
+        .container {
+            text-align: center;
+            z-index: 10;
+            transition: all 0.5s ease;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            color: #d63384;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Khu vực chứa các nút bấm */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            min-height: 150px;
+        }
+
+        /* Style chung cho nút bấm */
+        .btn {
+            padding: 15px 35px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, background-color 0.3s;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        #btn-yes {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        #btn-yes:hover {
+            background-color: #45a049;
+        }
+
+        #btn-no {
+            background-color: #f44336;
+            color: white;
+            transition: all 0.2s ease-out;
+        }
+
+        /* Gấu và hiệu ứng ném tim */
+        .bear-container {
+            position: absolute;
+            bottom: 20px;
+            left: 50px;
+            width: 150px;
+            height: 150px;
+            z-index: 2;
+        }
+
+        /* Vẽ gấu trắng bằng CSS hoạt họa */
+        .bear {
+            width: 100px;
+            height: 90px;
+            background: #fff;
+            border-radius: 50% 50% 45% 45%;
+            position: absolute;
+            bottom: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            animation: bounce 0.6s infinite alternate;
+        }
+        .bear::before, .bear::after { /* Tai gấu */
+            content: '';
+            position: absolute;
+            top: -10px;
+            width: 28px;
+            height: 28px;
+            background: #fff;
+            border-radius: 50%;
+        }
+        .bear::before { left: 5px; }
+        .bear::after { right: 5px; }
+        .bear-face {
+            position: absolute;
+            top: 30px;
+            left: 50px;
+            transform: translateX(-50%);
+        }
+        .bear-face::before { /* Mũi */
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 8px;
+            background: #333;
+            border-radius: 50%;
+        }
+        .bear-eyes {
+            position: absolute;
+            top: -10px;
+            width: 50px;
+            left: -20px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .bear-eyes::before, .bear-eyes::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #333;
+            border-radius: 50%;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        /* Hiệu ứng tim bay từ chú gấu */
+        .floating-heart {
+            position: absolute;
+            color: #ff69b4;
+            font-size: 24px;
+            animation: fly 3s linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes fly {
+            0% { bottom: 80px; left: 120px; opacity: 1; transform: scale(0.5); }
+            50% { transform: translate(100px, -100px) scale(1.2); opacity: 0.8; }
+            100% { transform: translate(250px, -250px) scale(0.5); opacity: 0; }
+        }
+
+        /* Trái tim khổng lồ khi bấm YES */
+        .final-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 230, 235, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+
+        .final-screen.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .giant-heart {
+            font-size: 1rem;
+            color: #ff3366;
+            position: relative;
+            display: inline-block;
+            animation: heartBeat 1.2s infinite;
+            transform: scale(0);
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .final-screen.active .giant-heart {
+            transform: scale(25); /* Phóng to trái tim */
+        }
+
+        .heart-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.04); /* Thu nhỏ chữ lại để vừa tim khi phóng to */
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.8rem;
+            white-space: nowrap;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        @keyframes heartBeat {
+            0% { transform: scale(25); }
+            20% { transform: scale(27); }
+            40% { transform: scale(25); }
+            60% { transform: scale(27); }
+            80% { transform: scale(25); }
+            100% { transform: scale(25); }
+        }
+
+        /* Nút Yes nhân bản mọc ra ngẫu nhiên */
+        .cloned-yes {
+            position: absolute;
+            background-color: #4caf50;
+            color: white;
+            z-index: 5;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Khung chính -->
+    <div class="container" id="main-box">
+        <h1 id="question">Do you love me?</h1>
+        <div class="btn-group" id="action-area">
+            <button class="btn" id="btn-yes" onclick="sayYes()">Yes</button>
+            <button class="btn" id="btn-no" onclick="sayNo()">No</button>
+        </div>
+    </div>
+
+    <!-- Chú gấu trắng -->
+    <div class="bear-container">
+        <div class="bear">
+            <div class="bear-face">
+                <div class="bear-eyes"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Màn hình chúc mừng khi bấm YES -->
+    <div class="final-screen" id="happy-screen">
+        <div class="giant-heart">
+            ❤️
+            <div class="heart-text">I love you toooooo</div>
+        </div>
+    </div>
+
+    <script>
+        let noScale = 1;
+        let yesScale = 1;
+        let clickCount = 0;
+
+        // Tự động tạo hiệu ứng ném tim liên tục từ chú gấu
+        setInterval(() => {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = '❤️';
+            // Lệch vị trí ngẫu nhiên một chút cho tự nhiên
+            heart.style.animationDelay = Math.random() * 0.5 + 's';
+            document.body.appendChild(heart);
+            
+            // Xóa tim sau khi bay xong để nhẹ máy
+            setTimeout(() => { heart.remove(); }, 3000);
+        }, 600);
+
+        // Hàm xử lý khi bấm nút "NO"
+        function sayNo() {
+            clickCount++;
+            
+            // 1. Thu nhỏ nút NO
+            noScale -= 0.12;
+            const btnNo = document.getElementById('btn-no');
+            if (noScale < 0.05) {
+                btnNo.style.display = 'none'; // Nhỏ quá thì ẩn luôn
+            } else {
+                btnNo.style.transform = `scale(${noScale})`;
+            }
+
+            // 2. Phóng to nút YES gốc
+            yesScale += 0.15;
+            document.getElementById('btn-yes').style.transform = `scale(${yesScale})`;
+
+            // 3. Tạo thêm nút "Yes" mới xuất hiện ngẫu nhiên trên màn hình
+            createClonedYesButton();
+        }
+
+        // Hàm tạo nút YES ngẫu nhiên tỉ lệ thuận với số lần bấm NO
+        function createClonedYesButton() {
+            // Càng bấm nhiều, mỗi lần bấm càng sinh ra nhiều nút YES hơn
+            const buttonsToSpawn = Math.min(Math.ceil(clickCount / 2), 5); 
+
+            for (let i = 0; i < buttonsToSpawn; i++) {
+                const clone = document.createElement('button');
+                clone.classList.add('btn', 'cloned-yes');
+                clone.innerText = 'Yes';
+                
+                // Tính toán vị trí ngẫu nhiên trên màn hình (tránh sát mép)
+                const x = Math.random() * (window.innerWidth - 120) + 10;
+                const y = Math.random() * (window.innerHeight - 60) + 10;
+                
+                clone.style.left = `${x}px`;
+                clone.style.top = `${y}px`;
+                
+                // Gán sự kiện click cho nút mới giống nút gốc
+                clone.onclick = sayYes;
+                
+                document.body.appendChild(clone);
+            }
+        }
+
+        // Hàm xử lý khi bấm "YES"
+        function sayYes() {
+            const happyScreen = document.getElementById('happy-screen');
+            happyScreen.classList.add('active');
+            
+            // Tạo cơn mưa tim ăn mừng
+            for (let i = 0; i < 50; i++) {
+                setTimeout(createCelebrationHeart, i * 40);
+            }
+        }
+
+        // Tạo hiệu ứng tim bay chúc mừng
+        function createCelebrationHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.style.position = 'fixed';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.bottom = '-20px';
+            heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            heart.style.color = '#ff3366';
+            heart.style.zIndex = '101';
+            heart.style.transition = 'transform 2s linear, opacity 2s';
+            
+            document.body.appendChild(heart);
+            
+            // Kích hoạt hiệu ứng bay lên
+            setTimeout(() => {
+                heart.style.transform = `translate(${Math.random() * 200 - 100}px, -110vh) rotate(${Math.random() * 360}deg)`;
+                heart.style.opacity = '0';
+            }, 50);
+            
+            setTimeout(() => { heart.remove(); }, 2000);
+        }
+    </script>
+</body>
+</html>
