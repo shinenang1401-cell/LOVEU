@@ -159,7 +159,7 @@
             100% { transform: translate(250px, -250px) scale(0.5); opacity: 0; }
         }
 
-        /* Trái tim khổng lồ khi bấm YES */
+        /* ĐOẠN ĐÃ SỬA: Trái tim khổng lồ định dạng sắc nét cho điện thoại */
         .final-screen {
             position: fixed;
             top: 0;
@@ -182,7 +182,7 @@
         }
 
         .giant-heart {
-            font-size: 1rem;
+            font-size: 280px; /* Định kích thước lớn cố định cho trái tim */
             color: #ff3366;
             position: relative;
             display: inline-block;
@@ -192,29 +192,29 @@
         }
 
         .final-screen.active .giant-heart {
-            transform: scale(25); /* Phóng to trái tim */
+            transform: scale(1); /* Chỉ xuất hiện ở kích thước thật, không phóng đại gây mờ */
         }
 
         .heart-text {
             position: absolute;
-            top: 50%;
+            top: 48%;
             left: 50%;
-            transform: translate(-50%, -50%) scale(0.04); /* Thu nhỏ chữ lại để vừa tim khi phóng to */
+            transform: translate(-50%, -50%); /* Không dùng scale cho chữ, tránh bị nhòe */
             color: #fff;
             font-weight: bold;
-            font-size: 1.8rem;
+            font-size: 22px; /* Kích thước chữ sắc nét hiển thị giữa tim */
             white-space: nowrap;
             text-align: center;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
         }
 
         @keyframes heartBeat {
-            0% { transform: scale(25); }
-            20% { transform: scale(27); }
-            40% { transform: scale(25); }
-            60% { transform: scale(27); }
-            80% { transform: scale(25); }
-            100% { transform: scale(25); }
+            0% { transform: scale(1); }
+            20% { transform: scale(1.08); }
+            40% { transform: scale(1); }
+            60% { transform: scale(1.08); }
+            80% { transform: scale(1); }
+            100% { transform: scale(1); }
         }
 
         /* Nút Yes nhân bản mọc ra ngẫu nhiên */
@@ -270,11 +270,9 @@
             const heart = document.createElement('div');
             heart.classList.add('floating-heart');
             heart.innerHTML = '❤️';
-            // Lệch vị trí ngẫu nhiên một chút cho tự nhiên
             heart.style.animationDelay = Math.random() * 0.5 + 's';
             document.body.appendChild(heart);
             
-            // Xóa tim sau khi bay xong để nhẹ máy
             setTimeout(() => { heart.remove(); }, 3000);
         }, 600);
 
@@ -286,7 +284,7 @@
             noScale -= 0.12;
             const btnNo = document.getElementById('btn-no');
             if (noScale < 0.05) {
-                btnNo.style.display = 'none'; // Nhỏ quá thì ẩn luôn
+                btnNo.style.display = 'none'; 
             } else {
                 btnNo.style.transform = `scale(${noScale})`;
             }
@@ -301,7 +299,6 @@
 
         // Hàm tạo nút YES ngẫu nhiên tỉ lệ thuận với số lần bấm NO
         function createClonedYesButton() {
-            // Càng bấm nhiều, mỗi lần bấm càng sinh ra nhiều nút YES hơn
             const buttonsToSpawn = Math.min(Math.ceil(clickCount / 2), 5); 
 
             for (let i = 0; i < buttonsToSpawn; i++) {
@@ -309,14 +306,12 @@
                 clone.classList.add('btn', 'cloned-yes');
                 clone.innerText = 'Yes';
                 
-                // Tính toán vị trí ngẫu nhiên trên màn hình (tránh sát mép)
                 const x = Math.random() * (window.innerWidth - 120) + 10;
                 const y = Math.random() * (window.innerHeight - 60) + 10;
                 
                 clone.style.left = `${x}px`;
                 clone.style.top = `${y}px`;
                 
-                // Gán sự kiện click cho nút mới giống nút gốc
                 clone.onclick = sayYes;
                 
                 document.body.appendChild(clone);
@@ -328,7 +323,6 @@
             const happyScreen = document.getElementById('happy-screen');
             happyScreen.classList.add('active');
             
-            // Tạo cơn mưa tim ăn mừng
             for (let i = 0; i < 50; i++) {
                 setTimeout(createCelebrationHeart, i * 40);
             }
@@ -348,7 +342,6 @@
             
             document.body.appendChild(heart);
             
-            // Kích hoạt hiệu ứng bay lên
             setTimeout(() => {
                 heart.style.transform = `translate(${Math.random() * 200 - 100}px, -110vh) rotate(${Math.random() * 360}deg)`;
                 heart.style.opacity = '0';
